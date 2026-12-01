@@ -35,7 +35,10 @@ alpha-blending = linear-corrected
 
 config-file = font/lilex
 config-file = leading/default
-theme = Black Metal (Bathory) 
+theme = Black Metal (Bathory)
+# override theme's peach "green" slots (tmux status bar / pane border) with grey
+palette = 2=#cccccc
+palette = 10=#cccccc
 config-file = opacity/40%
 config-file = shader/none
 
@@ -43,3 +46,10 @@ config-file = shader/none
 
 
 # vim: ft=config
+
+# Start tmux in every new window: attach to "main" if nobody is viewing it,
+# otherwise start a fresh session (so extra windows get their own session)
+command = /bin/sh -c '[ -z "$(/opt/homebrew/bin/tmux list-clients -t main 2>/dev/null)" ] && exec /opt/homebrew/bin/tmux new-session -A -s main || exec /opt/homebrew/bin/tmux new-session'
+
+# Opt+Enter: new window (gets a new tmux session via the command above)
+keybind = alt+enter=new_window

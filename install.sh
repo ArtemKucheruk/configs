@@ -10,7 +10,7 @@ set -euo pipefail
 
 REPO="$(cd "$(dirname "$0")" && pwd)"
 CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}"
-ALL=(aerospace borders ghostty hammerspoon neofetch nvim sketchybar yazi)
+ALL=(aerospace borders ghostty hammerspoon neofetch nvim sketchybar tmux yazi)
 
 if (( $# )); then MODULES=("$@"); else MODULES=("${ALL[@]}"); fi
 
@@ -87,4 +87,5 @@ echo "  brew services restart borders"
 echo "  brew services restart sketchybar"
 echo "  Hammerspoon menu bar icon → Reload Config"
 echo "  cmd+shift+, in Ghostty           # reload config"
+echo "  tmux kill-server                 # tmux picks up the new config on next start"
 echo "  nvim                             # lazy.nvim installs plugins on first run"
