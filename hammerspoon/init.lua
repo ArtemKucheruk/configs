@@ -4,22 +4,22 @@ local SK = "/opt/homebrew/bin/sketchybar"
 local aerospaceSwitcher = require("aerospace_switcher")
 hs.hotkey.bind({"alt"}, "space", aerospaceSwitcher.toggle)
 
-local function setMenuBar(visible)
-    local val = visible and "false" or "true"
-    hs.execute("defaults write NSGlobalDomain _HIHideMenuBar -bool " .. val)
-    hs.execute("killall -SIGUSR1 SystemUIServer")
+-- Hide sketchybar while the auto-hidden macOS menu bar is revealed (mouse at top of any screen).
+-- ponytail: hides the bar on all displays, not just the hovered one
+local function setBarHidden(h)
+    hidden = h
+    hs.task.new(SK, nil, {"--bar", "hidden=" .. (h and "on" or "off")}):start()
 end
 
-local watcher = hs.eventtap.new({hs.eventtap.event.types.mouseMoved}, function(e)
-    local y = hs.mouse.absolutePosition().y
-    if y <= 5 and not hidden then
-        hs.execute(SK .. " --bar hidden=on")
-        setMenuBar(true)
-        hidden = true
-    elseif y > 35 and hidden then
-        hs.execute(SK .. " --bar hidden=off")
-        setMenuBar(false)
-        hidden = false
+-- Global, not local: Hammerspoon garbage-collects local watchers and they silently stop.
+menuBarWatcher = hs.eventtap.new({hs.eventtap.event.types.mouseMoved}, function()
+    local screen = hs.mouse.getCurrentScreen()
+    if not screen then return end
+    local y = hs.mouse.absolutePosition().y - screen:fullFrame().y
+    if y <= 2 and not hidden then
+        setBarHidden(true)
+    elseif y > 40 and hidden then -- below menu bar (37pt on notch screens) and sketchybar
+        setBarHidden(false)
     end
 end)
-watcher:start()
+menuBarWatcher:start()

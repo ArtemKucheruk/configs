@@ -46,6 +46,9 @@ edit settings by hand.
 | `mouse-hide-while-typing` | `true` | |
 | `custom-shader-animation` | `always` | Animated shaders keep running when unfocused |
 | `auto-update-channel` | `tip` | Nightly builds |
+| `command` | tmux via `/opt/homebrew/bin/tmux` | Every window runs tmux: attaches to session `main` if no one is viewing it, otherwise starts a new session. Needs `brew install tmux` |
+| `keybind` | `alt+enter=new_window` | `opt+enter` opens a new window (with its own tmux session) |
+| `palette` | `2` and `10` = `#cccccc` | Greys out the theme's peach "green" used by the tmux status bar and pane borders |
 
 ## Snippets
 

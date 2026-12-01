@@ -1,19 +1,33 @@
 #!/bin/bash
+# Draws workspaces depending on how many monitors AeroSpace sees:
+#   1 monitor  -> space.1..9 row (focused = white, rest = grey)
+#   2 monitors -> monitor.1 / monitor.2 boxes with each monitor's visible workspace
 
-FOCUSED="${FOCUSED_WORKSPACE:-$(aerospace list-workspaces --focused 2>/dev/null)}"
+source "$HOME/.config/sketchybar/colors.sh"
 
-# Get active workspace per monitor
-MON1_WS=$(aerospace list-workspaces --monitor 1 --visible 2>/dev/null | head -1)
-MON2_WS=$(aerospace list-workspaces --monitor 2 --visible 2>/dev/null | head -1)
+# ponytail: fixed 1s wait so AeroSpace finishes re-mapping workspaces after a plug/unplug
+[ "$SENDER" = "display_change" ] && sleep 1
 
-if [ "$NAME" = "workspace_1" ]; then
-  WS="${MON1_WS:-$FOCUSED}"
-  sketchybar --set "$NAME" icon="$WS" background.drawing=on
+FOCUSED="${FOCUSED_WORKSPACE:-$(aerospace list-workspaces --focused)}"
+MONITORS=$(aerospace list-monitors --count)
 
-elif [ "$NAME" = "workspace_2" ]; then
-  if [ -n "$MON2_WS" ]; then
-    sketchybar --set "$NAME" drawing=on icon="$MON2_WS"
-  else
-    sketchybar --set "$NAME" drawing=off
-  fi
+color() { [ "$1" = "$FOCUSED" ] && echo "$WHITE" || echo "$GREY"; }
+
+args=()
+if [ "$MONITORS" -gt 1 ]; then
+  args+=(--set spaces drawing=off)
+  for i in 1 2 3 4 5 6 7 8 9; do args+=(--set space.$i drawing=off); done
+  # ponytail: two boxes max, add monitor.3 in sketchybarrc if a third screen shows up
+  for m in 1 2; do
+    WS=$(aerospace list-workspaces --monitor $m --visible)
+    args+=(--set monitor.$m drawing=on label="$WS" label.color="$(color "$WS")" \
+           click_script="aerospace workspace $WS")
+  done
+else
+  args+=(--set spaces drawing=on --set monitor.1 drawing=off --set monitor.2 drawing=off)
+  for i in 1 2 3 4 5 6 7 8 9; do
+    args+=(--set space.$i drawing=on label.color="$(color $i)")
+  done
 fi
+
+sketchybar "${args[@]}"

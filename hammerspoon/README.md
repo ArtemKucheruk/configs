@@ -31,14 +31,20 @@ AeroSpace. Letter workspaces (`A`–`Z`) are not shown.
 
 ## Menu bar on hover
 
-SketchyBar sits where the macOS menu bar normally is. `init.lua` watches the
-mouse:
+SketchyBar sits where the macOS menu bar normally is, and macOS auto-hides
+the native menu bar (System Settings → Control Center → *Automatically hide
+and show the menu bar* → **Always**). `init.lua` watches the mouse on every
+screen:
 
-- Pointer within **5px** of the top edge: hides SketchyBar and shows the
-  native macOS menu bar.
-- Pointer below **35px**: hides the native bar and brings SketchyBar back.
+- Pointer within **2px** of the top edge: hides SketchyBar, so the native
+  menu bar macOS slides in is not covered.
+- Pointer below **40px** (under the 37pt notch menu bar and SketchyBar):
+  brings SketchyBar back.
+
+![Menu bar on hover](../screenshots/menubar-hover.gif)
 
 This lets you use app menus (File, Edit, …) without giving up the custom bar.
+SketchyBar hides on all displays at once, not only the one under the pointer.
 
 ## Install
 

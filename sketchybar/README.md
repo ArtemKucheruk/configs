@@ -5,6 +5,8 @@ menu bar with a scriptable status bar. Here it is a thin, transparent,
 blurred bar that shows the active [AeroSpace](../aerospace/) workspace on each
 monitor.
 
+![SketchyBar](../screenshots/sketchybar.jpg)
+
 Installed to `~/.config/sketchybar/`.
 
 | File | Purpose |
@@ -15,22 +17,24 @@ Installed to `~/.config/sketchybar/`.
 
 ## Bar
 
-32px high, at the top of every display. The bar background is fully
-transparent with a 30px blur. Each item has a thin grey outline
-(`0xff6c7086`) and rounded corners. Text uses SF Pro.
+32px high, 6px below the top of every display. The bar background is fully
+transparent with a 30px blur. Every item is a pill with a 2px grey outline
+(`0xff6c7086`) and 13px corner radius. Text uses SF Pro, icons use Symbols
+Nerd Font.
 
 | Position | Item | Script | Updates |
 |----------|------|--------|---------|
-| left | Workspace, monitor 1 | `aerospace.sh` | `aerospace_workspace_change` event |
-| left | Workspace, monitor 2 (hidden with one monitor) | `aerospace.sh` | `aerospace_workspace_change` event |
+| left | Workspaces: one pill with `1`–`9` (focused one white) on a single monitor, one pill per monitor with its visible workspace on two | `aerospace.sh` | `aerospace_workspace_change`, `display_change`, wake, app switch |
 | left | Focused app name | `front_app.sh` | `front_app_switched` event |
 | left | Next Notion Calendar event (click opens the app) | `notion_calendar.sh` | every 30s |
 | right | Clock (`Mon 10 Nov  13:05`) | `clock.sh` | every 10s |
 | right | Battery % | `battery.sh` | every 2 min, wake, power change |
+| right | Volume % | `volume.sh` | `volume_change` event |
 | right | CPU % | `cpu.sh` | every 2s |
 | right | Memory in use (GB) | `memory.sh` | every 2s |
 
-`space.sh` and `volume.sh` are included but not used in `sketchybarrc`.
+Clicking a workspace switches to it. `space.sh` is included but not used in
+`sketchybarrc`.
 
 ## How it talks to AeroSpace
 
@@ -42,17 +46,20 @@ exec-on-workspace-change = ['/bin/bash', '-c',
 ]
 ```
 
-`sketchybarrc` registers that custom event, and both workspace items
-subscribe to it. `plugins/aerospace.sh` then asks AeroSpace which workspace
-is visible on each monitor and updates the labels. The last line of
-`sketchybarrc` fires the event once at startup so the bar is correct right
-away.
+`sketchybarrc` registers that custom event, and a hidden `aerospace` item
+subscribes to it (plus `display_change`, `system_woke` and
+`front_app_switched`). `plugins/aerospace.sh` counts monitors, then shows
+either the `space.1`–`space.9` row or the `monitor.1` / `monitor.2` pills and
+colors the focused workspace. After a monitor is plugged in or out it waits
+1s so AeroSpace can finish moving workspaces. `sketchybar --update` at the end
+of `sketchybarrc` runs every script once at startup.
 
 ## Install
 
 ```bash
 brew install FelixKratz/formulae/sketchybar
 brew install --cask font-sf-pro            # bar font
+brew install --cask font-symbols-only-nerd-font   # icons
 brew services start sketchybar
 brew services restart sketchybar           # after editing
 ```
